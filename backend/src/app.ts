@@ -1,34 +1,31 @@
-// import express from "express";
-
-// const app = express();
-
-// // Parse JSON request bodies
-// app.use(express.json());
-
-// // Health check - used to verify backend is running
-// app.get("/health", (_req, res) => {
-//   res.status(200).json({
-//     success: true,
-//     message: "Vinxa Web backend is running",
-//     timestamp: new Date().toISOString(),
-//   });
-// });
-
-// export default app;
-
 import express from "express";
 import cors from "cors";
+import dotenv from "dotenv";
+import { connectDB } from "./config/db";
+import authRoutes from "./routes/auth";
+import meetingsRoutes from "./routes/meetings";
+import transcriptionRoutes from "./routes/transcription";
+
+dotenv.config();
 
 const app = express();
 
 app.use(cors({
-  origin: "http://localhost:3000",
+  origin: ["http://localhost:3000", "http://localhost:3001"],
   credentials: true
 }));
 app.use(express.json());
 
+// MongoDB connect
+connectDB();
+
 app.get("/health", (req, res) => {
   res.json({ success: true, message: "Vinxa Web backend is running" });
 });
+
+// Auth routes
+app.use("/api/auth", authRoutes);
+app.use("/api/meetings", meetingsRoutes);
+app.use("/api/transcription", transcriptionRoutes);
 
 export default app;
